@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FitCheck.ai — building a wardrobe app, and deciding not to</title>
-<meta name="description" content="A product decision, documented: 11,389 reviews read, 12 models measured, 47 screens designed, 4 built. What the evidence said and where I was wrong.">
+<meta name="description" content="A product decision, documented: 11,389 reviews read, 12 models measured, 47 screens designed, 21 built. What the evidence said and where I was wrong.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Rozha+One&display=swap" rel="stylesheet">
@@ -134,7 +134,7 @@
       <div class="stat"><b>2,486</b><span>YouTube comments analysed</span></div>
       <div class="stat"><b>12</b><span>models measured on real hardware</span></div>
       <div class="stat"><b>47</b><span>screens designed</span></div>
-      <div class="stat"><b>13</b><span>screens built and running</span></div>
+      <div class="stat"><b>21</b><span>screens built and running</span></div>
     </div>
   </div>
 </header>
@@ -236,8 +236,10 @@ be unlicensed for commercial use, and were replaced before any code was written
 around them.</p>
 
 <h2>Where I was wrong</h2>
-<p>Four corrections I had to make to my own work. I think these matter more than
-the things I got right.</p>
+<p>Ten corrections I had to make to my own work. I think these matter more than
+the things I got right — and the last three are the ones I would lead with,
+because they are about the limits of being careful rather than mistakes of
+fact.</p>
 <div class="corrections">
 
 <div class="wrong">
@@ -290,6 +292,40 @@ the things I got right.</p>
   not checked is an opinion.</b>
 </div>
 
+<div class="wrong">
+  <b>I shipped seven things that existed and did nothing.</b>
+  A function with no caller. A field nothing read. An option no screen passed.
+  <code>pickPhotos</code>, <code>noticesDue</code>, <code>restore</code>,
+  <code>buildOutfit</code>&rsquo;s anchor, <code>autoPack</code>&rsquo;s warmth,
+  <code>Profile.styles</code>, <code>Profile.language</code> — each one correct,
+  tested, and unreachable from the app. Two of them were features I had already
+  reported as finished. The audit now scores a lib function with no UI caller as
+  <b>missing</b>, which is the honest verdict, and every one of them is wired or
+  deleted. <b>Code that compiles is not a feature; a screen someone can tap
+  is.</b>
+</div>
+
+<div class="wrong">
+  <b>The generator could not produce half the outfits it claimed.</b>
+  Its seed rotated every category list by the same amount, so from two tops and
+  two bottoms it could only ever reach the diagonal pairs — no seed in existence
+  produced top&nbsp;1 with bottom&nbsp;2. The wardrobe this bit hardest was the
+  <b>&ldquo;first five&rdquo; the onboarding screen itself builds</b>: it offered
+  two looks where four exist, so <i>&ldquo;each thing you add improves it&rdquo;</i>
+  — the premise of that entire screen — was quietly false for exactly the
+  wardrobe it creates. Found by measuring, not reading.
+</div>
+
+<div class="wrong">
+  <b>The app did not start, and every check passed.</b>
+  Adding dark mode meant reading the owner&rsquo;s preference at the root layout,
+  which made one module load before another — and exposed an import cycle that
+  had been harmless for months purely by accident of ordering. The app died on
+  launch. The typechecker, all eight self-checks and the no-network gate were
+  green throughout, because <b>node resolves modules in a different order than
+  the bundler</b>. Nothing short of opening the app would have caught it.
+</div>
+
 </div>
 
 <h2>The decision</h2>
@@ -326,14 +362,41 @@ in decisions the research had since contradicted.</p>
 <table>
   <tr><th class="num">#</th><th>Phase</th><th>State</th><th>Why there</th></tr>
   <tr><td class="num">1</td><td>Loop closers — history, your numbers, cost per wear, saved looks</td><td><span class="tag t-keep">Built</span></td><td>The app asked for a tap every morning and gave nothing back</td></tr>
-  <tr><td class="num">2</td><td>Taxonomy — custom categories, deeper colour, batch edit, negation</td><td><span class="tag t-later">Next</span></td><td>Where the evidence is loudest: 49, 29, 28 and 24 requests</td></tr>
-  <tr><td class="num">3</td><td>On-device auto-tagging, with the off switch</td><td><span class="tag t-later">Not yet</span></td><td>The switch ships with it, not after it</td></tr>
+  <tr><td class="num">2</td><td>Taxonomy — custom categories, deeper colour, batch edit, negation</td><td><span class="tag t-keep">Built</span></td><td>Where the evidence is loudest: 49, 29, 28 and 24 requests</td></tr>
+  <tr><td class="num">3</td><td>On-device auto-tagging, with the off switch</td><td><span class="tag t-later">Gated</span></td><td>Held behind a measured test, not a date — see below</td></tr>
   <tr><td class="num">4</td><td>Trips and packing</td><td><span class="tag t-keep">Built</span></td><td>Pulled forward: the differentiator, and the rules were already written</td></tr>
-  <tr><td class="num">5</td><td>Onboarding and trust — one drawer, DPDP centre, real export</td><td><span class="tag t-later">Not yet</span></td><td>Export is the #2 ask at 37 requests</td></tr>
+  <tr><td class="num">5</td><td>Onboarding and trust — one drawer, DPDP centre, real export</td><td><span class="tag t-keep">Built</span></td><td>Export is the #2 ask at 37 requests</td></tr>
+  <tr><td class="num">6</td><td>Planner, catalogue, complete-the-look, collections</td><td><span class="tag t-keep">Built</span></td><td>Each was blocked by something unreachable rather than unwritten</td></tr>
+  <tr><td class="num">7</td><td>Taste, structured feedback, capsules</td><td><span class="tag t-keep">Built</span></td><td>One engine: a record of what you accepted, a way to tell it, a way to forget it</td></tr>
+  <tr><td class="num">8</td><td>Cold start — sixteen outfits that ship with the app</td><td><span class="tag t-keep">Built</span></td><td>Every path needed clothes first, so there was nothing to see at second zero</td></tr>
+  <tr><td class="num">9</td><td>Dark mode, both palettes checked by the build</td><td><span class="tag t-keep">Built</span></td><td>Deferred twice as low value, then asked for — and it found a live contrast bug</td></tr>
 </table>
 </div>
-<p><b>Thirteen screens, five tabs, 7,311 lines, 23 shared components and 153
+<p><b>Twenty-one screens, five tabs, 20,681 lines, 35 shared components and 564
 assertions that run on every build.</b> Nothing in it is a placeholder.</p>
+
+<h3>What the assertions are actually for</h3>
+<p>They are not unit tests of functions I was unsure about. They are the record
+of mistakes already made, written so the same one cannot be made twice — and
+most of them were added <i>after</i> a bug, not before.</p>
+<div class="card scroll-x">
+<table>
+  <tr><th>The assertion</th><th>The bug it remembers</th></tr>
+  <tr><td>A wardrobe of only rejected clothes still gets dressed</td><td>Taste ranks garments; a version that filtered them would have left you undressable after a bad week</td></tr>
+  <tr><td>All four pairings of two tops and two bottoms are reachable</td><td>The seed rotated every category together, so the “first five” wardrobe the onboarding screen builds offered two looks where four exist</td></tr>
+  <tr><td>Unplanning a day does not erase what was worn on it</td><td>A plan is an intention and a wear is a record; one delete nearly took both</td></tr>
+  <tr><td>Black on white is exactly 21.00:1</td><td>My own contrast script skipped linearisation and claimed body text failed at 2.31:1 when it was 16.94:1</td></tr>
+  <tr><td>Both palettes clear WCAG AA</td><td>Added for dark mode, it immediately found a <i>light</i>-mode failure that had shipped: white on the brand pink at 4.09:1</td></tr>
+</table>
+</div>
+<p>The last one is the pattern in miniature. A check written to protect new work
+found an old mistake nobody had noticed — and the fix was not to change the
+brand colour or to lower the threshold, but to tie the exception to the thing
+it depends on. That pair is only ever drawn at 19px bold, which WCAG counts as
+large text at 3:1. So the button’s font size now comes from the same constant
+the check reads: <b>shrink the button and the build fails</b>, which puts the
+colour question back on the table instead of quietly dropping real text below
+the line.</p>
 
 <h3>Packing, as the shape of the whole argument</h3>
 <p>You say where you are going and for how long. Before you commit, the screen
@@ -384,7 +447,7 @@ urgency badges. Nothing in a wardrobe app is for sale.</p>
 <div class="wrap">
 <section class="cta">
   <h2>See it</h2>
-  <p>Thirteen screens across five tabs, running entirely on your device — no
+  <p>Twenty-one screens across five tabs, running entirely on your device — no
   account, no server, and nothing in it can upload a photograph. Add a few
   clothes and the rest of the app comes alive: log what you wore, keep a look,
   see what a shirt costs you per wear, pack for a trip. The prototype alongside
